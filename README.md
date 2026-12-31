@@ -1,33 +1,35 @@
 # About this fork
 
-This is just my own fork of pokeemerald-expansion to customise a QoL build to my own taste, all credit goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
+This is just my own fork of pokeemerald-expansion to customise a QoL build to my own taste, all credit forthe original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
 
 
-The following are enabled by using flags that are already built into pokeemerald-expansion
+### The following are enabled by using flags that are already built into pokeemerald-expansion
 
-• Battle & Mechanics:
-	• Always show move type-effectiveness indicators in battle (B_SHOW_EFFECTIVENESS = SHOW_EFFECTIVENESS_ALWAYS).
-	• Gen 6+ party-wide Exp. Share toggleable via Key Item (I_EXP_SHARE_ITEM = GEN_LATEST), enabled by default on a new save.
-	• Reusable TMs (I_REUSABLE_TMS = TRUE).
-	• Use held evolution items (e.g., Electirizer, Magmarizer) directly from the bag to evolve Pokémon (I_USE_EVO_HELD_ITEMS_FROM_BAG = TRUE).
-	• Allow Pokémon to forget HM moves without needing the Move Deleter (P_CAN_FORGET_HIDDEN_MOVE = TRUE).
-	• Badge-based hard level cap system enabled (B_EXP_CAP_TYPE = EXP_CAP_HARD, B_LEVEL_CAP_TYPE = LEVEL_CAP_FLAG_LIST), preventing Rare Candies from exceeding the active cap (B_RARE_CANDY_CAP = TRUE).
-• Overworld & UI:
-	• HGSS-style overworld follower Pokémon with bobbing animations and matching Poké Ball release animations (OW_FOLLOWERS_ENABLED = TRUE, OW_FOLLOWERS_BOBBING = TRUE, OW_FOLLOWERS_POKEBALLS = TRUE).
-	• View exact IV and EV numbers directly on the Pokémon Summary Screen (P_SUMMARY_SCREEN_IV_EV_INFO = TRUE, P_SUMMARY_SCREEN_IV_EV_TILESET = TRUE, P_SUMMARY_SCREEN_IV_EV_VALUES = TRUE).
-• Debug Menu:
-	• Overworld Debug Menu enabled and accessible directly from the Start Menu (DEBUG_OVERWORLD_MENU = TRUE, DEBUG_OVERWORLD_IN_MENU = TRUE).
-	• Enabled the built-in Wild Encounter toggle in the Debug Menu (WE_FLAG_NO_ENCOUNTER).
+* **Battle & Mechanics:**
+  * Always show move type-effectiveness indicators in battle (`B_SHOW_EFFECTIVENESS = SHOW_EFFECTIVENESS_ALWAYS`).
+  * Gen 6+ party-wide Exp. Share toggleable via Key Item (`I_EXP_SHARE_ITEM = GEN_LATEST`), enabled by default on a new save.
+  * Reusable TMs (`I_REUSABLE_TMS = TRUE`).
+  * Use held evolution items (e.g., Electirizer, Magmarizer) directly from the bag to evolve Pokémon (`I_USE_EVO_HELD_ITEMS_FROM_BAG = TRUE`).
+  * Allow Pokémon to forget HM moves without needing the Move Deleter (`P_CAN_FORGET_HIDDEN_MOVE = TRUE`).
+  * Badge-based hard level cap system enabled (`B_EXP_CAP_TYPE = EXP_CAP_HARD`, `B_LEVEL_CAP_TYPE = LEVEL_CAP_FLAG_LIST`), preventing Rare Candies from exceeding the active cap (`B_RARE_CANDY_CAP = TRUE`).
+* **Overworld & UI:**
+  * HGSS-style overworld follower Pokémon with bobbing animations and matching Poké Ball release animations (`OW_FOLLOWERS_ENABLED = TRUE`, `OW_FOLLOWERS_BOBBING = TRUE`, `OW_FOLLOWERS_POKEBALLS = TRUE`).
+  * View exact IV and EV numbers directly on the Pokémon Summary Screen (`P_SUMMARY_SCREEN_IV_EV_INFO = TRUE`, `P_SUMMARY_SCREEN_IV_EV_TILESET = TRUE`, `P_SUMMARY_SCREEN_IV_EV_VALUES = TRUE`).
+* **Debug Menu:**
+  * Overworld Debug Menu enabled and accessible directly from the Start Menu (`DEBUG_OVERWORLD_MENU = TRUE`, `DEBUG_OVERWORLD_IN_MENU = TRUE`).
+  * Enabled the built-in Wild Encounter toggle in the Debug Menu (`WE_FLAG_NO_ENCOUNTER`).
 
-Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates
+### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates
 
-• Custom QoL Module (include/00_custom_qol.h & src/00_custom_qol.c):
-	• New Game Starter Kit: Automatically adds 999× Rare Candies and 99× of every Nature Mint to the PC, adds the Exp. Share and Linking Cord to the bag, and unlocks Running Shoes (FLAG_SYS_B_DASH) on a new save.
-	• Auto-Run Toggle (L Button): Tap L in the overworld to toggle Auto-Run on or off, displaying a non-blocking corner pop-up notification (Auto-Run: ON / OFF) that automatically dismisses after 1.5 seconds.
-	• Level Cap Toggle (L + R Combo): Press L + R simultaneously in the overworld to toggle the badge-based level cap on or off (defaults to OFF on a new save), displaying a non-blocking corner pop-up notification (Level Cap: ON / OFF).
-	• HM-less Field Moves: Pokémon can use overworld field moves (Cut, Flash, Rock Smash, Strength, Surf, Fly, Dive, and Waterfall) directly from the overworld or Party Menu without needing to learn the move, provided the corresponding HM is in the bag and the Pokémon is capable of learning it.
-• Item Data (src/data/items.h):
-	• Moved the Linking Cord to the Key Items pocket (POCKET_KEY_ITEMS) and marked it reusable (.importance = 1) so trade-evolution Pokémon can evolve anytime without consuming the item.
+* **Custom QoL Module (`include/00_custom_qol.h` & `src/00_custom_qol.c`):**
+  * **New Game Starter Kit:** Automatically adds 999× Rare Candies and 99× of every Nature Mint to the PC, adds the Exp. Share and Linking Cord to the bag, and unlocks Running Shoes (`FLAG_SYS_B_DASH`) on a new save.
+  * **Auto-Run Toggle (`L` Button):** Tap `L` in the overworld to toggle Auto-Run on or off, displaying a non-blocking corner pop-up notification (`Auto-Run: ON` / `OFF`) that automatically dismisses after 1.5 seconds.
+  * **Level Cap Toggle (`L + R` Combo):** Press `L + R` simultaneously in the overworld to toggle the badge-based level cap on or off (defaults to `OFF` on a new save), displaying a non-blocking corner pop-up notification (`Level Cap: ON` / `OFF`).
+  * **HM-less Field Moves:** Pokémon can use overworld field moves (Cut, Flash, Rock Smash, Strength, Surf, Fly, Dive, and Waterfall) directly from the overworld or Party Menu without needing to learn the move, provided the corresponding HM is in the bag and the Pokémon is capable of learning it.
+* **Item Data (`src/data/items.h`):**
+  * Moved the **Linking Cord** to the Key Items pocket (`POCKET_KEY_ITEMS`) and marked it reusable (`.importance = 1`) so trade-evolution Pokémon can evolve anytime without consuming the item.
+
+---
 
 
 # About `pokeemerald-expansion`
