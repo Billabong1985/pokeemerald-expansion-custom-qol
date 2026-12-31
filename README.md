@@ -3,6 +3,7 @@
 This is just my own fork of `pokeemerald-expansion` to customise a QoL build to my own taste, all credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
 
 
+
 ### The following are enabled by using flags that are already built into pokeemerald-expansion
 
 * **Battle & Mechanics:**
@@ -11,10 +12,11 @@ This is just my own fork of `pokeemerald-expansion` to customise a QoL build to 
   * Reusable TMs (`I_REUSABLE_TMS = TRUE`).
   * Use held evolution items (e.g., Electirizer, Magmarizer) directly from the bag to evolve Pokémon (`I_USE_EVO_HELD_ITEMS_FROM_BAG = TRUE`).
   * Allow Pokémon to forget HM moves without needing the Move Deleter (`P_CAN_FORGET_HIDDEN_MOVE = TRUE`).
-  * Badge-based hard level cap system enabled (`B_EXP_CAP_TYPE = EXP_CAP_HARD`, `B_LEVEL_CAP_TYPE = LEVEL_CAP_FLAG_LIST`), preventing Rare Candies from exceeding the active cap (`B_RARE_CANDY_CAP = TRUE`).
+  * Badge-based hard level cap system configured (`B_EXP_CAP_TYPE = EXP_CAP_HARD`, `B_LEVEL_CAP_TYPE = LEVEL_CAP_FLAG_LIST`, `B_RARE_CANDY_CAP = TRUE`), gated behind a custom toggle so it stays `OFF` by default until switched on via `L + R`.
 * **Overworld & UI:**
   * HGSS-style overworld follower Pokémon with bobbing animations and matching Poké Ball release animations (`OW_FOLLOWERS_ENABLED = TRUE`, `OW_FOLLOWERS_BOBBING = TRUE`, `OW_FOLLOWERS_POKEBALLS = TRUE`).
   * View exact IV and EV numbers directly on the Pokémon Summary Screen (`P_SUMMARY_SCREEN_IV_EV_INFO = TRUE`, `P_SUMMARY_SCREEN_IV_EV_TILESET = TRUE`, `P_SUMMARY_SCREEN_IV_EV_VALUES = TRUE`).
+  * Summary Screen Move Relearner (`P_SUMMARY_SCREEN_MOVE_RELEARNER` in `include/config/summary_screen.h`, already enabled by default in `pokeemerald-expansion`).
 * **Debug Menu:**
   * Overworld Debug Menu enabled and accessible directly from the Start Menu (`DEBUG_OVERWORLD_MENU = TRUE`, `DEBUG_OVERWORLD_IN_MENU = TRUE`).
   * Unlocked built-in Debug Menu toggles (all `OFF` by default until toggled): Wild Encounters (`WE_FLAG_NO_ENCOUNTER`), Catching (`WE_FLAG_NO_CATCHING`), Collision (`OW_FLAG_NO_COLLISION`), and Trainer Sight (`OW_FLAG_NO_TRAINER_SEE`).
@@ -28,8 +30,6 @@ This is just my own fork of `pokeemerald-expansion` to customise a QoL build to 
   * **HM-less Field Moves:** Pokémon can use overworld field moves (Cut, Flash, Rock Smash, Strength, Surf, Fly, Dive, and Waterfall) directly from the overworld without needing to learn the move, provided the corresponding HM is in the bag and the Pokémon is capable of learning it. Only **Fly** and **Flash** are added to the Party Menu action list to keep menus clean and uncluttered.
 * **Item Data (`src/data/items.h`):**
   * Moved the **Linking Cord** to the Key Items pocket (`POCKET_KEY_ITEMS`) and marked it reusable (`.importance = 1`) so trade-evolution Pokémon can evolve anytime without consuming the item.
-
----
 
 ---
 
