@@ -1,6 +1,8 @@
 # About this fork
 
-This is just my own fork of `pokeemerald-expansion` to customise a QoL build to my own taste, all credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
+This is just my own fork of `pokeemerald-expansion` to customise a build to my own taste, as every other 'vanilla+' rom hack I have tried was missing something or the other that I was looking for to make what I considered the full QoL package. No additional content has been added, this is still the original game in content and progression, just with all the QoL features I wanted enabled/added. I am not a software developer, so changes that were not simple true/false flags in pokemerald-expansion were planned and implemented with assistance from Gemini, with the aim of containing custom functions within standalone files as much as possible to minimise the amount of changes made to the original source code
+
+All credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
 
 
 ### The following are enabled by using flags that are already built into pokeemerald-expansion
@@ -20,7 +22,7 @@ This is just my own fork of `pokeemerald-expansion` to customise a QoL build to 
   * Overworld Debug Menu enabled and accessible directly from the Start Menu (`DEBUG_OVERWORLD_MENU = TRUE`, `DEBUG_OVERWORLD_IN_MENU = TRUE`).
   * Unlocked built-in Debug Menu toggles (all `OFF` by default until toggled): Wild Encounters (`WE_FLAG_NO_ENCOUNTER`), Catching (`WE_FLAG_NO_CATCHING`), Collision (`OW_FLAG_NO_COLLISION`), and Trainer Sight (`OW_FLAG_NO_TRAINER_SEE`).
 
-### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates. Gemini was used to plan and implement these changes
+### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates
 
 * **Custom QoL Module (`include/00_custom_qol.h` & `src/00_custom_qol.c`):**
   * **New Game Starter Kit:** Automatically adds 999× Rare Candies and 99× of every Nature Mint to the PC, adds the Exp. Share and Linking Cord to the bag, and unlocks Running Shoes (`FLAG_SYS_B_DASH`) on a new save.
