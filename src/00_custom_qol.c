@@ -55,6 +55,8 @@ static const u8 sText_AutoRunOn[]   = _("Auto-Run: ON");
 static const u8 sText_AutoRunOff[]  = _("Auto-Run: OFF");
 static const u8 sText_LevelCapOn[]  = _("Level Cap: ON");
 static const u8 sText_LevelCapOff[] = _("Level Cap: OFF");
+static const u8 sText_EncountersOn[]  = _("Encounters: ON");
+static const u8 sText_EncountersOff[] = _("Encounters: OFF");
 
 #define QOL_POPUP_DURATION_FRAMES 90 // 90 frames = 1.5 seconds at 60 FPS
 
@@ -108,6 +110,8 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
 
 static bool8 sLButtonHeld = FALSE;
 static bool8 sLRComboTriggered = FALSE;
+static bool8 sRButtonHeld = FALSE;
+static bool8 sRComboTriggered = FALSE;
 
 void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
 {
@@ -116,6 +120,7 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         && (newKeys & (L_BUTTON | R_BUTTON)))
     {
         sLRComboTriggered = TRUE;
+        sRComboTriggered = TRUE;
         FlagToggle(FLAG_CUSTOM_LEVEL_CAP);
         if (FlagGet(FLAG_CUSTOM_LEVEL_CAP))
             ShowCustomQoLPopup(sText_LevelCapOn, SE_PC_ON);
@@ -130,6 +135,16 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         sLRComboTriggered = FALSE;
     }
 
+    if (newKeys & R_BUTTON)
+    {
+        sRButtonHeld = TRUE;
+        sRComboTriggered = ((heldKeys & (L_BUTTON | START_BUTTON)) != 0);
+    }
+
+    // Cancel standalone R action if L or Start is pressed while R is held
+    if (sRButtonHeld && (heldKeys & (L_BUTTON | START_BUTTON)))
+        sRComboTriggered = TRUE;
+
     // Trigger Auto-Run when L is released without having triggered L+R
     if (sLButtonHeld && !(heldKeys & L_BUTTON))
     {
@@ -143,6 +158,21 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
                 ShowCustomQoLPopup(sText_AutoRunOff, SE_SELECT);
         }
         sLRComboTriggered = FALSE;
+    }
+
+    // Trigger Wild Encounters toggle when R is released without L or Start having been pressed
+    if (sRButtonHeld && !(heldKeys & R_BUTTON))
+    {
+        sRButtonHeld = FALSE;
+        if (!sRComboTriggered)
+        {
+            FlagToggle(FLAG_CUSTOM_NO_ENCOUNTERS);
+            if (!FlagGet(FLAG_CUSTOM_NO_ENCOUNTERS))
+                ShowCustomQoLPopup(sText_EncountersOn, SE_PC_ON);
+            else
+                ShowCustomQoLPopup(sText_EncountersOff, SE_PC_OFF);
+        }
+        sRComboTriggered = FALSE;
     }
 }
 
