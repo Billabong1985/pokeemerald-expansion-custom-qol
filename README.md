@@ -1,6 +1,6 @@
 # About this fork
 
-This is just my own fork of pokeemerald-expansion to customise a QoL build to my own taste, all credit forthe original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
+This is just my own fork of pokeemerald-expansion to customise a QoL build to my own taste, all credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](https://img.shields.io/github/all-contributors/rh-hideout/pokeemerald-expansion/upcoming)](CREDITS.md) 
 
 
 ### The following are enabled by using flags that are already built into pokeemerald-expansion
