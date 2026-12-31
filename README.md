@@ -19,7 +19,7 @@ All credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](ht
   * View exact IV and EV numbers directly on the Pokémon Summary Screen (`P_SUMMARY_SCREEN_IV_EV_INFO = TRUE`, `P_SUMMARY_SCREEN_IV_EV_TILESET = TRUE`, `P_SUMMARY_SCREEN_IV_EV_VALUES = TRUE`).
   * Summary Screen Move Relearner (`P_SUMMARY_SCREEN_MOVE_RELEARNER` in `include/config/summary_screen.h`, already enabled by default in `pokeemerald-expansion`).
 * **Debug Menu:**
-  * Overworld Debug Menu enabled and accessible directly from the Start Menu (`DEBUG_OVERWORLD_MENU = TRUE`, `DEBUG_OVERWORLD_IN_MENU = TRUE`).
+  * Overworld Debug Menu enabled and accessible by pressing R + Start (`DEBUG_OVERWORLD_MENU = TRUE`).
   * Unlocked built-in Debug Menu toggles (all `OFF` by default until toggled): Wild Encounters (`WE_FLAG_NO_ENCOUNTER`), Catching (`WE_FLAG_NO_CATCHING`), Collision (`OW_FLAG_NO_COLLISION`), and Trainer Sight (`OW_FLAG_NO_TRAINER_SEE`).
 
 ### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates
