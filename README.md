@@ -20,7 +20,7 @@ This is just my own fork of `pokeemerald-expansion` to customise a QoL build to 
   * Overworld Debug Menu enabled and accessible directly from the Start Menu (`DEBUG_OVERWORLD_MENU = TRUE`, `DEBUG_OVERWORLD_IN_MENU = TRUE`).
   * Unlocked built-in Debug Menu toggles (all `OFF` by default until toggled): Wild Encounters (`WE_FLAG_NO_ENCOUNTER`), Catching (`WE_FLAG_NO_CATCHING`), Collision (`OW_FLAG_NO_COLLISION`), and Trainer Sight (`OW_FLAG_NO_TRAINER_SEE`).
 
-### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates
+### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to preserve the source as much as possible and make it easier to merge any future upstream updates. Gemini was used to plan and implement these changes
 
 * **Custom QoL Module (`include/00_custom_qol.h` & `src/00_custom_qol.c`):**
   * **New Game Starter Kit:** Automatically adds 999× Rare Candies and 99× of every Nature Mint to the PC, adds the Exp. Share and Linking Cord to the bag, and unlocks Running Shoes (`FLAG_SYS_B_DASH`) on a new save.
