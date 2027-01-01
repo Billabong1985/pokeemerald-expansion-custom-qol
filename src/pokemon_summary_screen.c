@@ -3646,13 +3646,23 @@ static void PrintMonTrainerMemo(void)
 
 static void BufferNatureString(void)
 {
-    struct PokemonSummaryScreenData *sumStruct = sMonSummaryScreen;
-    if (BXPY_ShouldHideEnemyNature(sMonSummaryScreen->mode))
-        DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, COMPOUND_STRING("???"));
-    else
-        DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, gNaturesInfo[sumStruct->summary.nature].name);
+    static u8 buf[64];
+    struct PokeSummary *sum = &sMonSummaryScreen->summary;
 
-    DynamicPlaceholderTextUtil_SetPlaceholderPtr(5, gText_EmptyString5);
+    if (BXPY_ShouldHideEnemyNature(sMonSummaryScreen->mode))
+    {
+        DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, COMPOUND_STRING("???"));
+        return;
+    }
+
+    StringCopy(buf, gNaturesInfo[sum->nature].name);
+    if (sum->mintNature < NUM_NATURES && sum->mintNature != sum->nature)
+    {
+        StringAppend(buf, COMPOUND_STRING(" ("));
+        StringAppend(buf, gNaturesInfo[sum->mintNature].name);
+        StringAppend(buf, COMPOUND_STRING(")"));
+    }
+    DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, buf);
 }
 
 static void GetMetLevelString(u8 *output)

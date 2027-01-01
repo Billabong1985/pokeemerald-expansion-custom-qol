@@ -64,7 +64,7 @@ static const struct WindowTemplate sQoLPopupWindowTemplate =
 {
     .bg = 0,
     .tilemapLeft = 1,
-    .tilemapTop = 1,
+    .tilemapTop = 17,
     .width = 18,
     .height = 2,
     .paletteNum = 15,
@@ -172,6 +172,7 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
     // Apply the computed width to a local copy of the template
     template = sQoLPopupWindowTemplate;
     template.width = widthTiles;
+    template.tilemapLeft = 30 - widthTiles - 1;
 
     // Center the text horizontally by splitting any leftover tile-rounding pixels evenly
     xOffset = (widthTiles * 8 - textWidthPx) / 2;

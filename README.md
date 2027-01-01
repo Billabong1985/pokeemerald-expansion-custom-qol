@@ -31,6 +31,8 @@ All credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](ht
   * **HM-less Field Moves:** Pokémon can use overworld field moves (Cut, Flash, Rock Smash, Strength, Surf, Fly, Dive, and Waterfall) directly from the overworld without needing to learn the move, provided the corresponding HM is in the bag and the Pokémon is capable of learning it (plus vanilla game behaviour requiring the corresponding gym badge to have been obtained). Only **Fly** and **Flash** are added to the Party Menu action list to keep menus clean and uncluttered.
 * **Item Data (`src/data/items.h`):**
   * Moved the **Linking Cord** to the Key Items pocket (`POCKET_KEY_ITEMS`) and marked it reusable (`.importance = 1`) so trade-evolution Pokémon can evolve anytime without consuming the item.
+* **Hidden Nature Display (`src/pokemon_summary_screen.c`):**
+  * If a nature mint or the debug menu has been used to change a pokemon's hidden nature, this is displayed in parentheses after the original nature on it's summary screen
 
 ---
 
