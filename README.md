@@ -19,7 +19,7 @@ All credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](ht
   * View exact IV and EV numbers directly on the Pokémon Summary Screen (`P_SUMMARY_SCREEN_IV_EV_INFO = TRUE`, `P_SUMMARY_SCREEN_IV_EV_TILESET = TRUE`, `P_SUMMARY_SCREEN_IV_EV_VALUES = TRUE`).
   * Summary Screen Move Relearner (`P_SUMMARY_SCREEN_MOVE_RELEARNER` in `include/config/summary_screen.h`, already enabled by default in `pokeemerald-expansion`).
 * **Debug Menu:**
-  * Overworld Debug Menu enabled and accessible by pressing R + Start (`DEBUG_OVERWORLD_MENU = TRUE`).
+  * Overworld Debug Menu enabled and accessible by pressing `R + Start` (`DEBUG_OVERWORLD_MENU = TRUE`).
   * Unlocked built-in Debug Menu toggles (all `OFF` by default until toggled): Wild Encounters (`WE_FLAG_NO_ENCOUNTER`), Catching (`WE_FLAG_NO_CATCHING`), Collision (`OW_FLAG_NO_COLLISION`), and Trainer Sight (`OW_FLAG_NO_TRAINER_SEE`).
 
 ### Additional edits are contained as much as possible to separate customisation files, with minimal changes to existing files to simply hook into these custom functions and preserve the source as much as possible, to hopefully make it easier to merge any future upstream updates
@@ -28,7 +28,8 @@ All credit for the original source goes to **RHH (Rom Hacking Hideout)** [![](ht
   * **New Game Starter Kit:** Automatically adds 999× Rare Candies and 99× of every Nature Mint to the PC, adds the Exp. Share and Linking Cord to the bag, and unlocks Running Shoes (`FLAG_SYS_B_DASH`) on a new save.
   * **Auto-Run Toggle (`L` Button):** Tap and release `L` in the overworld to toggle Auto-Run on or off, displaying a compact, non-blocking corner pop-up notification (`Auto-Run: ON` / `OFF`) that automatically dismisses after 1.5 seconds.
   * **Wild Encounters Toggle (`R` Button):** In addition to being added to the Debug menu, tap and release `R` in the overworld to toggle Wild Encounters on or off, displaying a compact, non-blocking corner pop-up notification (`Wild Encounters: ON` / `OFF`) that automatically dismisses after 1.5 seconds.
-  * **Level Cap Toggle (`L + R` Combo):** Press `L + R` together in the overworld to toggle the badge-based level cap on or off (defaults to `OFF` on a new save), displaying a compact, non-blocking corner pop-up notification (`Level Cap: ON` / `OFF`) that automatically dismisses after 1.5 seconds..
+  * **Trainer See Toggle(`L + R` Combo):** In addition to being added to the Debug menu, press `L + R` together in the overworld to toggle whether NPC trainers will forcibly stop you and force battles when you cross their line of sight, displaying a compact, non-blocking corner pop-up notification (`Trainer See: ON` / `OFF`) that automatically dismisses after 1.5 seconds.
+  * **Level Cap Toggle (`L + Start` Combo):** Press `L + Start` together in the overworld to toggle the badge-based level cap on or off (defaults to `OFF` on a new save), displaying a compact, non-blocking corner pop-up notification (`Level Cap: ON` / `OFF`) that automatically dismisses after 1.5 seconds..
   * **HM-less Field Moves:** Pokémon can use overworld field moves (Cut, Flash, Rock Smash, Strength, Surf, Fly, Dive, and Waterfall) directly from the overworld without needing to learn the move, provided the corresponding HM is in the bag and the Pokémon is capable of learning it (plus vanilla game behaviour requiring the corresponding gym badge to have been obtained). Only **Fly** and **Flash** are added to the Party Menu action list to keep menus clean and uncluttered.
 * **Item Data (`src/data/items.h`):**
   * Moved the **Linking Cord** to the Key Items pocket (`POCKET_KEY_ITEMS`) and marked it reusable (`.importance = 1`) so trade-evolution Pokémon can evolve anytime without consuming the item.
