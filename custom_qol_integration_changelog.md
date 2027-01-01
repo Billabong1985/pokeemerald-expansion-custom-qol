@@ -67,7 +67,7 @@ Excludes `README.md`, `include/00_custom_qol.h`, and `src/00_custom_qol.c`. Deri
 * **`src/field_control_avatar.c`**
   * Added `#include "00_custom_qol.h"`
   * `FieldGetPlayerInput`: calls `CustomQoL_HandleOverworldInput(newKeys, heldKeys)` during normal input polling
-  * `ProcessPlayerFieldInput`: guards `ShowStartMenu()` with `if (CustomQoL_ShouldBlockStartMenu(gMain.newKeys, gMain.heldKeys)) return FALSE;`
+  * `ProcessPlayerFieldInput`: guards `ShowStartMenu()` with `if (CustomQoL_ShouldBlockStartMenu(gMain.newKeys, gMain.heldKeys)) return FALSE;` (includes the L + Start Level Cap hotkey because the Debug menu lacks a native level-cap entry)
 * **`src/field_player_avatar.c`**
   * Added `#include "00_custom_qol.h"`
   * `PlayerNotOnBikeMoving`: replaced `(heldKeys & B_BUTTON)` with `CustomQoL_IsAutoRunning(heldKeys)`
