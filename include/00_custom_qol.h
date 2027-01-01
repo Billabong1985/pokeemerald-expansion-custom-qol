@@ -22,6 +22,7 @@ bool32 CustomQoL_IsAutoRunning(u16 heldKeys);
 bool32 CustomQoL_CanMonUseFieldMove(struct Pokemon *mon, enum FieldMove fieldMove);
 bool32 CustomQoL_CanMonUseFieldMoveInSlot(struct Pokemon *mon, enum FieldMove fieldMove, u8 moveSlot);
 bool32 CustomQoL_IsLevelCapEnabled(void);
+bool32 CustomQoL_ShouldBlockStartMenu(u16 newKeys, u16 heldKeys);
 #endif // GUARD_GLOBAL_H
 
 #endif // GUARD_CUSTOM_QOL_H

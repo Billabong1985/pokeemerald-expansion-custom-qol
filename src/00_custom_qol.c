@@ -11,8 +11,10 @@
 #include "party_menu.h"
 #include "pokemon.h"
 #include "script.h"
+#include "script_menu.h"
 #include "sound.h"
 #include "task.h"
+#include "text.h"
 #include "text_window.h"
 #include "window.h"
 #include "constants/field_move.h"
@@ -49,22 +51,32 @@ static const u8 sText_LevelCapOn[]    = _("Level Cap: ON");
 static const u8 sText_LevelCapOff[]   = _("Level Cap: OFF");
 static const u8 sText_EncountersOn[]  = _("Encounters: ON");
 static const u8 sText_EncountersOff[] = _("Encounters: OFF");
+static const u8 sText_TrainerSeeOn[]  = _("Trainer See: ON");
+static const u8 sText_TrainerSeeOff[] = _("Trainer See: OFF");
 
 static const struct WindowTemplate sQoLPopupWindowTemplate =
 {
     .bg = 0,
     .tilemapLeft = 1,
     .tilemapTop = 1,
-    .width = 13,
+    .width = 18,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x150,
 };
 
 static bool8 sLButtonHeld = FALSE;
-static bool8 sLRComboTriggered = FALSE;
+static bool8 sLComboTriggered = FALSE;
 static bool8 sRButtonHeld = FALSE;
 static bool8 sRComboTriggered = FALSE;
+
+static void CustomQoL_ResetInputState(void)
+{
+    sLButtonHeld = FALSE;
+    sLComboTriggered = FALSE;
+    sRButtonHeld = FALSE;
+    sRComboTriggered = FALSE;
+}
 
 void CustomQoL_InitNewGame(void)
 {
@@ -76,14 +88,6 @@ void CustomQoL_InitNewGame(void)
     AddBagItem(ITEM_LINKING_CORD, 1);
     FlagSet(FLAG_CUSTOM_EXP_SHARE);
     FlagSet(FLAG_SYS_B_DASH);
-}
-
-static void CustomQoL_ResetInputState(void)
-{
-    sLButtonHeld = FALSE;
-    sLRComboTriggered = FALSE;
-    sRButtonHeld = FALSE;
-    sRComboTriggered = FALSE;
 }
 
 static bool8 CustomQoL_CanRunOverworldHotkeys(void)
@@ -116,6 +120,9 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
 {
     u8 taskId = FindTaskIdByFunc(Task_CloseCustomQoLMessage);
     u8 windowId;
+    struct WindowTemplate template;
+    s32 textWidthPx;
+    u8 widthTiles;
 
     if (!CustomQoL_CanRunOverworldHotkeys())
         return;
@@ -129,15 +136,33 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
         DestroyTask(taskId);
     }
 
+    textWidthPx = GetStringWidth(FONT_NORMAL, text, 0);
+    widthTiles = ConvertPixelWidthToTileWidth(textWidthPx + 4);
+    if (widthTiles < 4)
+        widthTiles = 4;
+
+    template = sQoLPopupWindowTemplate;
+    template.width = widthTiles;
+
+    s32 xOffset = (widthTiles * 8 - textWidthPx) / 2;
+
     PlaySE(songId);
-    windowId = AddWindow(&sQoLPopupWindowTemplate);
+    windowId = AddWindow(&template);
     DrawStdWindowFrame(windowId, FALSE);
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, text, 4, 1, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, text, xOffset, 1, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 
     taskId = CreateTask(Task_CloseCustomQoLMessage, 0);
     gTasks[taskId].data[0] = windowId;
     gTasks[taskId].data[1] = QOL_POPUP_DURATION_FRAMES;
+}
+
+bool32 CustomQoL_ShouldBlockStartMenu(u16 newKeys, u16 heldKeys)
+{
+    if (!CustomQoL_CanRunOverworldHotkeys())
+        return FALSE;
+
+    return ((heldKeys & L_BUTTON) != 0) && ((newKeys & START_BUTTON) != 0);
 }
 
 void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
@@ -148,11 +173,10 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         return;
     }
 
-    // Trigger Level Cap when BOTH L and R are held and either was just pressed
-    if (((heldKeys & (L_BUTTON | R_BUTTON)) == (L_BUTTON | R_BUTTON))
-        && (newKeys & (L_BUTTON | R_BUTTON)))
+    // Strictly hold L and press Start -> Toggle Level Cap
+    if ((heldKeys & L_BUTTON) && (newKeys & START_BUTTON))
     {
-        sLRComboTriggered = TRUE;
+        sLComboTriggered = TRUE;
         sRComboTriggered = TRUE;
         FlagToggle(FLAG_CUSTOM_LEVEL_CAP);
         if (FlagGet(FLAG_CUSTOM_LEVEL_CAP))
@@ -162,10 +186,25 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         return;
     }
 
+    // L+R in either order -> Toggle Trainer See (FLAG_CUSTOM_NO_TRAINER_SEE)
+    if (((heldKeys & (L_BUTTON | R_BUTTON)) == (L_BUTTON | R_BUTTON))
+        && (newKeys & (L_BUTTON | R_BUTTON)))
+    {
+        sLComboTriggered = TRUE;
+        sRComboTriggered = TRUE;
+        FlagToggle(FLAG_CUSTOM_NO_TRAINER_SEE);
+        if (!FlagGet(FLAG_CUSTOM_NO_TRAINER_SEE))
+            ShowCustomQoLPopup(sText_TrainerSeeOn, SE_PC_ON);
+        else
+            ShowCustomQoLPopup(sText_TrainerSeeOff, SE_PC_OFF);
+        return;
+    }
+
     if (newKeys & L_BUTTON)
     {
         sLButtonHeld = TRUE;
-        sLRComboTriggered = FALSE;
+        if (!(heldKeys & START_BUTTON))
+            sLComboTriggered = FALSE;
     }
 
     if (newKeys & R_BUTTON)
@@ -178,11 +217,11 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
     if (sRButtonHeld && (heldKeys & (L_BUTTON | START_BUTTON)))
         sRComboTriggered = TRUE;
 
-    // Trigger Auto-Run when L is released without having triggered L+R
+    // Trigger Auto-Run when L is released without having triggered a combo
     if (sLButtonHeld && !(heldKeys & L_BUTTON))
     {
         sLButtonHeld = FALSE;
-        if (!sLRComboTriggered && FlagGet(FLAG_SYS_B_DASH))
+        if (!sLComboTriggered && FlagGet(FLAG_SYS_B_DASH))
         {
             FlagToggle(FLAG_CUSTOM_AUTO_RUN);
             if (FlagGet(FLAG_CUSTOM_AUTO_RUN))
@@ -190,7 +229,7 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
             else
                 ShowCustomQoLPopup(sText_AutoRunOff, SE_SELECT);
         }
-        sLRComboTriggered = FALSE;
+        sLComboTriggered = FALSE;
     }
 
     // Trigger Wild Encounters toggle when R is released without L or Start having been pressed
