@@ -16,7 +16,7 @@ Excludes `README.md`, `include/00_custom_qol.h`, and `src/00_custom_qol.c`. Deri
 | `include/config/wild_encounter.h` | `"00_custom_qol.h"` | Debug-menu flag hooks for no encounters & no catching |
 | `src/caps.c` | `"00_custom_qol.h"` | Guard `GetCurrentLevelCap` with `CustomQoL_IsLevelCapEnabled` |
 | `src/data/items.h` | No | Move Linking Cord to Key Items pocket (`importance = 1`) |
-| `src/field_control_avatar.c` | `"00_custom_qol.h"` | Hook overworld hotkey handler & Start Menu blocker |
+| `src/field_control_avatar.c` | `"00_custom_qol.h"` | Hook `CustomQoL_HandleOverworldInput` in `FieldGetPlayerInput` |
 | `src/field_player_avatar.c` | `"00_custom_qol.h"` | Hook Auto-Run & HM-less Surf check |
 | `src/new_game.c` | `"00_custom_qol.h"` | Hook `CustomQoL_InitNewGame` in `NewGameInitData` |
 | `src/party_menu.c` | `"00_custom_qol.h"` | Hook `CustomQoL_CanMonUseFieldMoveInSlot` for HM menu filtering |
@@ -66,8 +66,7 @@ Excludes `README.md`, `include/00_custom_qol.h`, and `src/00_custom_qol.c`. Deri
   * `GetCurrentLevelCap`: returns `MAX_LEVEL` early if `!CustomQoL_IsLevelCapEnabled()`
 * **`src/field_control_avatar.c`**
   * Added `#include "00_custom_qol.h"`
-  * `FieldGetPlayerInput`: calls `CustomQoL_HandleOverworldInput(newKeys, heldKeys)` during normal input polling
-  * `ProcessPlayerFieldInput`: guards `ShowStartMenu()` with `if (CustomQoL_ShouldBlockStartMenu(gMain.newKeys, gMain.heldKeys)) return FALSE;` (includes the L + Start Level Cap hotkey because the Debug menu lacks a native level-cap entry)
+  * `FieldGetPlayerInput`: calls `CustomQoL_HandleOverworldInput(newKeys, heldKeys)` during normal input polling (handles `L` release for Auto-Run and `L + R` in either order for Level Cap)
 * **`src/field_player_avatar.c`**
   * Added `#include "00_custom_qol.h"`
   * `PlayerNotOnBikeMoving`: replaced `(heldKeys & B_BUTTON)` with `CustomQoL_IsAutoRunning(heldKeys)`
@@ -80,4 +79,4 @@ Excludes `README.md`, `include/00_custom_qol.h`, and `src/00_custom_qol.c`. Deri
   * `SetPartyMonFieldSelectionActions`: replaced direct move-slot equality check with `CustomQoL_CanMonUseFieldMoveInSlot(&mons[slotId], j, i)` and removed the `break;`
 * **`src/scrcmd.c`**
   * Added `#include "00_custom_qol.h"`
-  * `ScrCmd_checkfieldmove`: replaced egg + `MonKnowsMove` check with `CustomQoL_CanMonUseFieldMove(&gParties[B_TRAINER_PLAYER][i], fieldMove)`
+  * `ScrCmd_checkfieldmove`: replaced egg + `MonKnowsMove` check with `CustomQoL_CanMonUseFieldMove(&gParties[B_TRAINER_PLAYER][i], fieldMove)`[cite: 6, 8, 9, 10]

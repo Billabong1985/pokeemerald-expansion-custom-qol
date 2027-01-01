@@ -32,7 +32,7 @@ struct Pokemon; // Forward declaration to avoid pulling full party/species heade
 // Linking Cord) and enables default flags such as running shoes.
 void CustomQoL_InitNewGame(void);
 
-// Polls overworld shoulder/Start combos (L+Start, L+R, L release, R release)
+// Polls overworld shoulder combos (L+R for Level Cap, L release for Auto-Run)
 // and toggles the corresponding QoL flags with pop-up feedback.
 void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys);
 
@@ -51,9 +51,6 @@ bool32 CustomQoL_CanMonUseFieldMoveInSlot(struct Pokemon *mon, enum FieldMove fi
 // Convenience reader returning the current state of FLAG_CUSTOM_LEVEL_CAP.
 bool32 CustomQoL_IsLevelCapEnabled(void);
 
-// Blocks the Start Menu from opening on L+Start so the combo can be reserved
-// for toggling the level cap without accidental menu flicker.
-bool32 CustomQoL_ShouldBlockStartMenu(u16 newKeys, u16 heldKeys);
 #endif // GUARD_GLOBAL_H
 
 #endif // GUARD_CUSTOM_QOL_H

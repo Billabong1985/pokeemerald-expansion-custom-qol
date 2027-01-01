@@ -227,8 +227,6 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
     if (input->pressedStartButton)
     {
-        if (CustomQoL_ShouldBlockStartMenu(gMain.newKeys, gMain.heldKeys))
-            return FALSE;
         FlagSet(FLAG_OPENED_START_MENU);
         PlaySE(SE_WIN_OPEN);
         ShowStartMenu();

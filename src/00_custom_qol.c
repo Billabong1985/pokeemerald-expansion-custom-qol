@@ -57,10 +57,6 @@ static const u8 sText_AutoRunOn[]     = _("Auto-Run: ON");
 static const u8 sText_AutoRunOff[]    = _("Auto-Run: OFF");
 static const u8 sText_LevelCapOn[]    = _("Level Cap: ON");
 static const u8 sText_LevelCapOff[]   = _("Level Cap: OFF");
-static const u8 sText_EncountersOn[]  = _("Wild Encounters: ON");
-static const u8 sText_EncountersOff[] = _("Wild Encounters: OFF");
-static const u8 sText_TrainerSeeOn[]  = _("Trainer Aggro: ON");
-static const u8 sText_TrainerSeeOff[] = _("Trainer Aggro: OFF");
 
 // Base window template for the top-left QoL pop-up.
 // `width` is overwritten dynamically at runtime based on the string width.
@@ -79,20 +75,15 @@ static const struct WindowTemplate sQoLPopupWindowTemplate =
  * Input State Tracking
  * ========================================================================== */
 
-// Track shoulder-button presses so standalone actions (L or R) only fire on
-// release when they weren't already consumed by a combo (L+Start or L+R).
+// Track L presses so standalone release only fires when not consumed by L+R.
 static bool8 sLButtonHeld = FALSE;
 static bool8 sLComboTriggered = FALSE;
-static bool8 sRButtonHeld = FALSE;
-static bool8 sRComboTriggered = FALSE;
 
 // Clears all tracked shoulder-button states (used when leaving normal overworld control)
 static void CustomQoL_ResetInputState(void)
 {
     sLButtonHeld = FALSE;
     sLComboTriggered = FALSE;
-    sRButtonHeld = FALSE;
-    sRComboTriggered = FALSE;
 }
 
 /* ========================================================================== *
@@ -202,21 +193,9 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
  * Overworld Input Interception & Hotkeys
  * ========================================================================== */
 
-// Prevents the Start Menu from opening when the player presses Start while
-// holding L, reserving L+Start for the Level Cap toggle.
-bool32 CustomQoL_ShouldBlockStartMenu(u16 newKeys, u16 heldKeys)
-{
-    if (!CustomQoL_CanRunOverworldHotkeys())
-        return FALSE;
-
-    return ((heldKeys & L_BUTTON) != 0) && ((newKeys & START_BUTTON) != 0);
-}
-
 // Processes custom overworld button toggles:
-//   - L + Start : Toggle Level Cap (FLAG_CUSTOM_LEVEL_CAP)
-//   - L + R     : Toggle Trainer Sight (FLAG_CUSTOM_NO_TRAINER_SEE)
+//   - L + R     : Toggle Level Cap (FLAG_CUSTOM_LEVEL_CAP)
 //   - L release : Toggle Auto-Run (FLAG_CUSTOM_AUTO_RUN, if Running Shoes unlocked)
-//   - R release : Toggle Wild Encounters (FLAG_CUSTOM_NO_ENCOUNTERS)
 void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
 {
     if (!CustomQoL_CanRunOverworldHotkeys())
@@ -225,11 +204,11 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         return;
     }
 
-    // Combo 1: Hold L and press Start -> Toggle Level Cap
-    if ((heldKeys & L_BUTTON) && (newKeys & START_BUTTON))
+    // Combo: L + R pressed in either order -> Toggle Level Cap
+    if (((heldKeys & (L_BUTTON | R_BUTTON)) == (L_BUTTON | R_BUTTON))
+        && (newKeys & (L_BUTTON | R_BUTTON)))
     {
         sLComboTriggered = TRUE;
-        sRComboTriggered = TRUE;
         FlagToggle(FLAG_CUSTOM_LEVEL_CAP);
         if (FlagGet(FLAG_CUSTOM_LEVEL_CAP))
             ShowCustomQoLPopup(sText_LevelCapOn, SE_PC_ON);
@@ -238,40 +217,14 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
         return;
     }
 
-    // Combo 2: L + R pressed in either order -> Toggle Trainer Sight
-    if (((heldKeys & (L_BUTTON | R_BUTTON)) == (L_BUTTON | R_BUTTON))
-        && (newKeys & (L_BUTTON | R_BUTTON)))
-    {
-        sLComboTriggered = TRUE;
-        sRComboTriggered = TRUE;
-        FlagToggle(FLAG_CUSTOM_NO_TRAINER_SEE);
-        if (!FlagGet(FLAG_CUSTOM_NO_TRAINER_SEE))
-            ShowCustomQoLPopup(sText_TrainerSeeOn, SE_PC_ON);
-        else
-            ShowCustomQoLPopup(sText_TrainerSeeOff, SE_PC_OFF);
-        return;
-    }
-
-    // Record L press; only clear combo flag if Start isn't already held
+    // Record L press
     if (newKeys & L_BUTTON)
     {
         sLButtonHeld = TRUE;
-        if (!(heldKeys & START_BUTTON))
-            sLComboTriggered = FALSE;
+        sLComboTriggered = FALSE;
     }
 
-    // Record R press; immediately mark as combo if L or Start is already held
-    if (newKeys & R_BUTTON)
-    {
-        sRButtonHeld = TRUE;
-        sRComboTriggered = ((heldKeys & (L_BUTTON | START_BUTTON)) != 0);
-    }
-
-    // Cancel standalone R action if L or Start is pressed while R is held
-    if (sRButtonHeld && (heldKeys & (L_BUTTON | START_BUTTON)))
-        sRComboTriggered = TRUE;
-
-    // Standalone L release -> Toggle Auto-Run (only if no combo used L)
+    // Standalone L release -> Toggle Auto-Run (only if L+R didn't consume it)
     if (sLButtonHeld && !(heldKeys & L_BUTTON))
     {
         sLButtonHeld = FALSE;
@@ -284,21 +237,6 @@ void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
                 ShowCustomQoLPopup(sText_AutoRunOff, SE_SELECT);
         }
         sLComboTriggered = FALSE;
-    }
-
-    // Standalone R release -> Toggle Wild Encounters (only if no combo used R)
-    if (sRButtonHeld && !(heldKeys & R_BUTTON))
-    {
-        sRButtonHeld = FALSE;
-        if (!sRComboTriggered)
-        {
-            FlagToggle(FLAG_CUSTOM_NO_ENCOUNTERS);
-            if (!FlagGet(FLAG_CUSTOM_NO_ENCOUNTERS))
-                ShowCustomQoLPopup(sText_EncountersOn, SE_PC_ON);
-            else
-                ShowCustomQoLPopup(sText_EncountersOff, SE_PC_OFF);
-        }
-        sRComboTriggered = FALSE;
     }
 }
 
