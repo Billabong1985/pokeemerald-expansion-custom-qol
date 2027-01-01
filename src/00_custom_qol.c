@@ -4,7 +4,10 @@
 #include "field_message_box.h"
 #include "field_move.h"
 #include "item.h"
+#include "main.h"
 #include "menu.h"
+#include "overworld.h"
+#include "palette.h"
 #include "party_menu.h"
 #include "pokemon.h"
 #include "script.h"
@@ -12,10 +15,11 @@
 #include "task.h"
 #include "text_window.h"
 #include "window.h"
+#include "constants/field_move.h"
 #include "constants/items.h"
 #include "constants/songs.h"
-#include "constants/field_move.h"
 
+#define QOL_POPUP_DURATION_FRAMES 90 // 90 frames = 1.5 seconds at 60 FPS
 
 static const u16 sStartingMints[] =
 {
@@ -39,26 +43,12 @@ static const enum Item sFieldMoveHMItems[] =
     [FIELD_MOVE_WATERFALL]  = ITEM_HM07,
 };
 
-void CustomQoL_InitNewGame(void)
-{
-    AddPCItem(ITEM_RARE_CANDY, 999);
-    for (u32 i = 0; i < ARRAY_COUNT(sStartingMints); i++)
-        AddPCItem(sStartingMints[i], 99);
-
-    AddBagItem(ITEM_EXP_SHARE, 1);
-    AddBagItem(ITEM_LINKING_CORD, 1);
-    FlagSet(FLAG_CUSTOM_EXP_SHARE);
-    FlagSet(FLAG_SYS_B_DASH);
-}
-
-static const u8 sText_AutoRunOn[]   = _("Auto-Run: ON");
-static const u8 sText_AutoRunOff[]  = _("Auto-Run: OFF");
-static const u8 sText_LevelCapOn[]  = _("Level Cap: ON");
-static const u8 sText_LevelCapOff[] = _("Level Cap: OFF");
+static const u8 sText_AutoRunOn[]     = _("Auto-Run: ON");
+static const u8 sText_AutoRunOff[]    = _("Auto-Run: OFF");
+static const u8 sText_LevelCapOn[]    = _("Level Cap: ON");
+static const u8 sText_LevelCapOff[]   = _("Level Cap: OFF");
 static const u8 sText_EncountersOn[]  = _("Encounters: ON");
 static const u8 sText_EncountersOff[] = _("Encounters: OFF");
-
-#define QOL_POPUP_DURATION_FRAMES 90 // 90 frames = 1.5 seconds at 60 FPS
 
 static const struct WindowTemplate sQoLPopupWindowTemplate =
 {
@@ -71,11 +61,50 @@ static const struct WindowTemplate sQoLPopupWindowTemplate =
     .baseBlock = 0x150,
 };
 
+static bool8 sLButtonHeld = FALSE;
+static bool8 sLRComboTriggered = FALSE;
+static bool8 sRButtonHeld = FALSE;
+static bool8 sRComboTriggered = FALSE;
+
+void CustomQoL_InitNewGame(void)
+{
+    AddPCItem(ITEM_RARE_CANDY, 999);
+    for (u32 i = 0; i < ARRAY_COUNT(sStartingMints); i++)
+        AddPCItem(sStartingMints[i], 99);
+
+    AddBagItem(ITEM_EXP_SHARE, 1);
+    AddBagItem(ITEM_LINKING_CORD, 1);
+    FlagSet(FLAG_CUSTOM_EXP_SHARE);
+    FlagSet(FLAG_SYS_B_DASH);
+}
+
+static void CustomQoL_ResetInputState(void)
+{
+    sLButtonHeld = FALSE;
+    sLRComboTriggered = FALSE;
+    sRButtonHeld = FALSE;
+    sRComboTriggered = FALSE;
+}
+
+static bool8 CustomQoL_CanRunOverworldHotkeys(void)
+{
+    if (gMain.callback2 != CB2_Overworld)
+        return FALSE;
+    if (gPaletteFade.active)
+        return FALSE;
+    if (ScriptContext_IsEnabled() || ArePlayerFieldControlsLocked())
+        return FALSE;
+    if (GetFieldMessageBoxMode() != FIELD_MESSAGE_BOX_HIDDEN)
+        return FALSE;
+
+    return TRUE;
+}
+
 static void Task_CloseCustomQoLMessage(u8 taskId)
 {
     u8 windowId = gTasks[taskId].data[0];
 
-    if (--gTasks[taskId].data[1] <= 0)
+    if (!CustomQoL_CanRunOverworldHotkeys() || --gTasks[taskId].data[1] <= 0)
     {
         ClearStdWindowAndFrameToTransparent(windowId, TRUE);
         RemoveWindow(windowId);
@@ -87,6 +116,9 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
 {
     u8 taskId = FindTaskIdByFunc(Task_CloseCustomQoLMessage);
     u8 windowId;
+
+    if (!CustomQoL_CanRunOverworldHotkeys())
+        return;
 
     // If a pop-up is already open, close it cleanly before opening the new one
     if (taskId != TASK_NONE)
@@ -103,18 +135,19 @@ static void ShowCustomQoLPopup(const u8 *text, u16 songId)
     AddTextPrinterParameterized(windowId, FONT_NORMAL, text, 4, 1, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 
-    taskId = CreateTask(Task_CloseCustomQoLMessage, 80);
+    taskId = CreateTask(Task_CloseCustomQoLMessage, 0);
     gTasks[taskId].data[0] = windowId;
     gTasks[taskId].data[1] = QOL_POPUP_DURATION_FRAMES;
 }
 
-static bool8 sLButtonHeld = FALSE;
-static bool8 sLRComboTriggered = FALSE;
-static bool8 sRButtonHeld = FALSE;
-static bool8 sRComboTriggered = FALSE;
-
 void CustomQoL_HandleOverworldInput(u16 newKeys, u16 heldKeys)
 {
+    if (!CustomQoL_CanRunOverworldHotkeys())
+    {
+        CustomQoL_ResetInputState();
+        return;
+    }
+
     // Trigger Level Cap when BOTH L and R are held and either was just pressed
     if (((heldKeys & (L_BUTTON | R_BUTTON)) == (L_BUTTON | R_BUTTON))
         && (newKeys & (L_BUTTON | R_BUTTON)))
